@@ -62,7 +62,21 @@ With "today" = 2025-10-27 (a Monday):
 
 ## The metrics
 
+| Metric | Function | Location |
+| --- | --- | --- |
+| Sales by period | `calculateSalesByPeriod` | [src/lib/metrics/salesByPeriod.ts](src/lib/metrics/salesByPeriod.ts) |
+| Trending products | `getTrendingProducts` | [src/lib/metrics/trendingProducts.ts](src/lib/metrics/trendingProducts.ts) |
+| Returns | `getReturnsByPeriod` | [src/lib/metrics/returnsByPeriod.ts](src/lib/metrics/returnsByPeriod.ts) |
+| Repeat vs. new customers | `getCustomerRelation` | [src/lib/metrics/customerRelation.ts](src/lib/metrics/customerRelation.ts) |
+
+Each function's own test file sits next to it (e.g.
+[src/lib/metrics/salesByPeriod.test.ts](src/lib/metrics/salesByPeriod.test.ts)),
+and each is called from its matching API route under
+[src/app/api/metrics/](src/app/api/metrics/).
+
 ### 1. Sales by period (`calculateSalesByPeriod`)
+
+[src/lib/metrics/salesByPeriod.ts](src/lib/metrics/salesByPeriod.ts)
 
 Tracks sales by distinct order number (`orderId`): an order with several line
 items is counted once toward `orderCount`, while `totalSales` sums every line
@@ -73,11 +87,15 @@ would overcount the second.
 
 ### 2. Trending products (`getTrendingProducts`)
 
+[src/lib/metrics/trendingProducts.ts](src/lib/metrics/trendingProducts.ts)
+
 Ranks products by units sold (`quantity`) first, and uses revenue
 (`lineTotal`) only to break a tie in units sold — per the merchant's stated
 ranking rule, popularity by volume is the primary signal, not revenue.
 
 ### 3. Returns (`getReturnsByPeriod`)
+
+[src/lib/metrics/returnsByPeriod.ts](src/lib/metrics/returnsByPeriod.ts)
 
 Groups and filters by `returnDate`, not `orderDate`, since a return can land
 in a different period than the sale it reverses (an order placed in
@@ -85,6 +103,8 @@ September can be returned in October). Returns are broken down by reason and
 by day.
 
 ### 4. Repeat vs. new customers (`getCustomerRelation`)
+
+[src/lib/metrics/customerRelation.ts](src/lib/metrics/customerRelation.ts)
 
 Uses each line item's `isRepeatCustomer` flag to split the period's
 customers into repeat vs. new, counting each customer once even if they have
